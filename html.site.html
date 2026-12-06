@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест особистості: MBTI та Темперамент</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover {
+      border-color: #6366f1;
+      background-color: #eef2ff;
+    }
+    .option-card.selected {
+      border-color: #4f46e5;
+      background-color: #e0e7ff;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Психологічний профіль</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Поглиблений тест MBTI + темперамент (48 питань)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-home" type="button" class="hidden text-sm font-medium text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+          До тесту
+        </button>
+        <button id="btn-admin-open" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-3 py-2 rounded-xl transition">
+          <i data-lucide="lock" class="w-4 h-4 text-slate-500"></i>
+          <span>Для власника</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- VIEW 1: Welcome / Start -->
+    <section id="view-start" class="fade-in">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <!-- Optional Owner Banner Photo -->
+        <div id="start-owner-banner-wrap" class="hidden relative max-h-60 overflow-hidden border-b border-slate-200/80 bg-slate-100">
+          <img id="start-owner-banner-img" src="" alt="Фото від власника" class="w-full h-56 object-cover" />
+        </div>
+
+        <div class="p-6 sm:p-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>Поглиблене конфіденційне опитування</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-3">
+            Дізнайтеся свій тип особистості MBTI та темперамент
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+            Оновлений тест містить <strong>48 точних тверджень</strong> (близько 5 хвилин): 28 питань на визначення когнітивного профілю MBTI та 20 питань на баланс чотирьох темпераментів. Наприкінці ви отримаєте детальний опис особистості та рекомендації.
+          </p>
+
+          <!-- Optional Owner Welcome Comment -->
+          <div id="start-owner-comment-wrap" class="hidden mb-6 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-sm text-amber-950 flex items-start gap-3">
+            <i data-lucide="message-square-quote" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-0.5">Коментар організатора</p>
+              <p id="start-owner-comment-text" class="leading-relaxed whitespace-pre-line"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="text-indigo-600 font-bold text-sm mb-1 flex items-center gap-1.5">
+                <i data-lucide="brain" class="w-4 h-4"></i> 28 питань MBTI
+              </div>
+              <p class="text-xs text-slate-500">По 7 тверджень на кожну шкалу (E/I, S/N, T/F, J/P) без нічиїх.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="text-amber-600 font-bold text-sm mb-1 flex items-center gap-1.5">
+                <i data-lucide="flame" class="w-4 h-4"></i> 20 питань темпераменту
+              </div>
+              <p class="text-xs text-slate-500">Точний баланс сангвініка, холерика, флегматика й меланхоліка.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="text-emerald-600 font-bold text-sm mb-1 flex items-center gap-1.5">
+                <i data-lucide="eye-off" class="w-4 h-4"></i> Приватність
+              </div>
+              <p class="text-xs text-slate-500">Ви бачите лише свій результат; інші учасники його не бачать.</p>
+            </div>
+          </div>
+
+          <form id="start-form" class="space-y-4 max-w-md">
+            <div>
+              <label for="input-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Ваше ім'я або псевдонім <span class="text-rose-500">*</span>
+              </label>
+              <input id="input-name" type="text" required maxlength="60" placeholder="Наприклад: Олена Коваленко"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm sm:text-base" />
+            </div>
+            <div>
+              <label for="input-note" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Відділ / група / коментар <span class="text-slate-400 font-normal">(необов'язково)</span>
+              </label>
+              <input id="input-note" type="text" maxlength="80" placeholder="Наприклад: Дизайн, курс 2"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm" />
+            </div>
+            <p id="start-error" class="hidden text-xs font-medium text-rose-600"></p>
+            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold shadow-sm transition text-sm sm:text-base">
+              <span>Почати опитування</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Quiz -->
+    <section id="view-quiz" class="hidden fade-in">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="quiz-section-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+            Частина 1: MBTI
+          </span>
+          <span id="quiz-counter" class="text-xs sm:text-sm font-semibold text-slate-500">
+            Питання 1 з 48
+          </span>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 2%"></div>
+        </div>
+
+        <div class="min-h-[88px] flex items-center mb-6">
+          <h3 id="quiz-question-text" class="text-lg sm:text-2xl font-bold text-slate-900 leading-snug">
+            Текст питання
+          </h3>
+        </div>
+
+        <div id="quiz-options" class="space-y-2.5 mb-8">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Назад</span>
+          </button>
+
+          <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <span id="btn-next-label">Далі</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Personal Result (Respondent Only) -->
+    <section id="view-result" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">Ваш індивідуальний результат</p>
+            <h2 id="res-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ім'я</h2>
+            <p id="res-meta" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span id="res-mbti-badge" class="px-4 py-2 rounded-2xl bg-indigo-600 text-white font-extrabold text-lg tracking-wide shadow-sm">
+              ENFP
+            </span>
+            <span id="res-temp-badge" class="px-4 py-2 rounded-2xl bg-amber-100 text-amber-900 font-bold text-sm sm:text-base flex items-center gap-1.5">
+              Сангвінік
+            </span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-slate-50 border border-indigo-100 mb-6">
+          <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <i data-lucide="user-check" class="w-5 h-5 text-indigo-600"></i>
+            <span>Короткий опис особистості</span>
+          </h3>
+          <p id="res-summary" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4"></p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-indigo-100/80">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1.5">Сильні сторони</p>
+              <ul id="res-strengths" class="text-sm text-slate-700 space-y-1 list-disc list-inside"></ul>
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5">Стиль взаємодії та порада</p>
+              <p id="res-advice" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <h4 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i>
+              <span>Шкали MBTI та вираженість</span>
+            </h4>
+            <div id="res-mbti-bars" class="space-y-4">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-amber-600"></i>
+              <span>Профіль темпераменту (%)</span>
+            </h4>
+            <div class="relative h-60">
+              <canvas id="res-temp-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Результат збережено. Інші учасники не можуть переглядати ваші відповіді.</span>
+          </p>
+          <button id="btn-retake" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Нове опитування</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Admin Dashboard (Owner Only) -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-1">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+            <span>Приватний режим власника</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Результати всіх учасників</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-site-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-xs sm:text-sm font-semibold text-indigo-700 transition">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>Фото і текст головної</span>
+          </button>
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>CSV</span>
+          </button>
+          <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+            <i data-lucide="file-json" class="w-4 h-4"></i>
+            <span>JSON</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Імпорт</span>
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-change-pin" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            <span>Змінити PIN</span>
+          </button>
+          <button id="btn-admin-logout" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Вийти і заблокувати</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Всього відповідей</p>
+          <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Найчастіший MBTI</p>
+          <p id="kpi-top-mbti" class="text-2xl font-extrabold text-indigo-600 mt-1">—</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Топ темперамент</p>
+          <p id="kpi-top-temp" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1 truncate">—</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Останнє проходження</p>
+          <p id="kpi-latest" class="text-sm font-bold text-slate-800 mt-2 truncate">—</p>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Розподіл темпераментів</h3>
+          <div class="relative h-64">
+            <canvas id="admin-temp-chart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Популярні типи MBTI</h3>
+          <div class="relative h-64">
+            <canvas id="admin-mbti-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Table -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <input id="admin-search" type="text" placeholder="Пошук за ім'ям, коментарем або MBTI..."
+              class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64" />
+            <select id="admin-filter-temp" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Усі темпераменти</option>
+              <option value="Сангвінік">Сангвінік</option>
+              <option value="Холерик">Холерик</option>
+              <option value="Флегматик">Флегматик</option>
+              <option value="Меланхолік">Меланхолік</option>
+            </select>
+          </div>
+
+          <button id="btn-clear-all" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-xl hover:bg-rose-50 transition">
+            Очистити базу
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 pr-4">Учасник</th>
+                <th class="py-3 px-3">MBTI</th>
+                <th class="py-3 px-3">Темперамент</th>
+                <th class="py-3 px-3 hidden sm:table-cell">Нотатки / Фото</th>
+                <th class="py-3 px-3 hidden md:table-cell">Дата</th>
+                <th class="py-3 pl-3 text-right">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+        <p id="admin-empty-msg" class="hidden text-center text-sm text-slate-500 py-8">Немає збережених результатів.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Admin PIN Login -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-indigo-600"></i>
+          <span>Доступ для власника</span>
+        </h3>
+        <button id="btn-pin-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        Введіть секретний PIN-код власника, щоб переглянути результати інших учасників або додати фото й коментарі.
+      </p>
+      <form id="pin-form" class="space-y-3">
+        <input id="input-pin" type="password" inputmode="numeric" maxlength="16" placeholder="Введіть PIN-код"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center tracking-widest font-bold text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="pin-error" class="hidden text-xs font-medium text-rose-600 text-center">Невірний PIN-код</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+          Увійти
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change PIN -->
+  <div id="modal-change-pin" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Змінити PIN-код</h3>
+        <button id="btn-cpin-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="change-pin-form" class="space-y-3">
+        <input id="input-new-pin" type="password" minlength="4" maxlength="16" required placeholder="Новий PIN (мін. 4 символи)"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+          Зберегти PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Site Settings (Owner Banner Photo & Welcome Comment) -->
+  <div id="modal-site-settings" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="image-plus" class="w-5 h-5 text-indigo-600"></i>
+          <span>Фото і коментар на головній сторінці</span>
+        </h3>
+        <button id="btn-site-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">
+        Ці елементи бачитимуть усі учасники перед початком тесту (наприклад, фото команди, логотип або ваше вітання).
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Банер / фото для головної сторінки</label>
+          <div id="site-banner-preview-wrap" class="hidden mb-2 relative rounded-2xl overflow-hidden border border-slate-200">
+            <img id="site-banner-preview" src="" alt="Попередній перегляд" class="w-full h-40 object-cover" />
+            <button id="btn-remove-site-banner" type="button" class="absolute top-2 right-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
+              Видалити фото
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4 text-indigo-600"></i>
+            <span>Завантажити фото</span>
+            <input id="input-site-banner" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label for="input-site-comment" class="block text-sm font-semibold text-slate-700 mb-1.5">Коментар / привітання власника</label>
+          <textarea id="input-site-comment" rows="3" maxlength="500" placeholder="Наприклад: Привіт! Пройдіть цей тест чесно — результати допоможуть нам краще розподілити ролі в команді."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-0.5">Telegram-бот (для тесту в цьому браузері)</label>
+            <p class="text-[11px] text-slate-500">Щоб результати приходили з інших пристроїв, вставте ці дані також у <code class="bg-slate-100 px-1 rounded">TELEGRAM_BOT_TOKEN</code> та <code class="bg-slate-100 px-1 rounded">TELEGRAM_CHAT_ID</code> на початку коду.</p>
+          </div>
+          <input id="input-tg-token" type="text" placeholder="Токен бота від @BotFather"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="input-tg-chat-id" type="text" placeholder="Ваш Chat ID від @userinfobot"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-site-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Скасувати</button>
+          <button id="btn-site-save" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Зберегти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Result Detail + Owner Photos & Comments -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 id="detail-name" class="text-xl font-bold text-slate-900">Учасник</h3>
+          <p id="detail-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btn-detail-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <span id="detail-mbti" class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-bold text-sm"></span>
+        <span id="detail-temp" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm"></span>
+      </div>
+
+      <p id="detail-summary" class="text-sm text-slate-700 leading-relaxed mb-4"></p>
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-600 mb-4" id="detail-scores"></div>
+      <p id="detail-advice" class="text-sm text-slate-700 bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-100 mb-6"></p>
+
+      <!-- Owner Private Notes & Photos Section -->
+      <div class="pt-5 border-t border-slate-200 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="notebook-pen" class="w-4 h-4 text-emerald-600"></i>
+            <span>Приватні коментарі та фото власника</span>
+          </h4>
+          <span class="text-[11px] text-slate-400">Видно лише вам</span>
+        </div>
+
+        <div>
+          <label for="detail-owner-comment" class="block text-xs font-semibold text-slate-600 mb-1">Коментар про учасника</label>
+          <textarea id="detail-owner-comment" rows="3" maxlength="1000" placeholder="Додайте ваші спостереження, нотатки зі співбесіди чи висновки..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="mt-2 flex justify-end">
+            <button id="btn-save-owner-comment" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>Зберегти коментар</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-600">Прикріплені фото</span>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Додати фото</span>
+              <input id="input-owner-photos" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="detail-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+          <p id="detail-photos-empty" class="text-xs text-slate-400 py-2">Фото ще не додано.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Lightbox for Photo -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full flex flex-col items-center">
+      <button id="btn-lightbox-close" type="button" class="self-end mb-2 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Перегляд фото" class="max-h-[80vh] max-w-full rounded-2xl shadow-2xl object-contain" />
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Clear All -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Очистити всі результати?</h3>
+      <p class="text-sm text-slate-600 mb-5">Цю дію неможливо скасувати. Усі збережені відповіді, фото та коментарі буде видалено з цього браузера.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Скасувати</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Видалити все</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // НАЛАШТУВАННЯ ВІДПРАВКИ РЕЗУЛЬТАТІВ У TELEGRAM (безкоштовно і без лімітів):
+    // 1) Вставте токен від @BotFather у TELEGRAM_BOT_TOKEN
+    // 2) Вставте ваш Id від @userinfobot у TELEGRAM_CHAT_ID
+    // =========================================================================
+    const TELEGRAM_BOT_TOKEN = '';
+    const TELEGRAM_CHAT_ID = '';
+
+    // ===========================
+    // 1. QUESTION BANK (48 items)
+    // ===========================
+    // MBTI: 28 questions (7 per dichotomy -> odd count prevents exact 50/50 ties)
+    // Temperament: 20 questions (5 per temperament)
+    const QUESTIONS = [
+      // --- E vs I (7 питань) ---
+      { id: 1, part: 'MBTI', dim: 'EI', dir: 1, text: 'Після активного спілкування з великою компанією я зазвичай почуваюся зарядженим(ою) енергією.' },
+      { id: 2, part: 'MBTI', dim: 'EI', dir: -1, text: 'Мені потрібен час наодинці, щоб відновити сили після насиченого дня.' },
+      { id: 3, part: 'MBTI', dim: 'EI', dir: 1, text: 'Я легко знайомлюся першим(ою) і швидко знаходжу спільну мову з незнайомцями.' },
+      { id: 4, part: 'MBTI', dim: 'EI', dir: -1, text: 'Я надаю перевагу глибокій розмові з одним-двома близькими людьми, ніж галасливим вечіркам.' },
+      { id: 5, part: 'MBTI', dim: 'EI', dir: 1, text: 'Мені легше думати і знаходити рішення, обговорюючи їх уголос з іншими.' },
+      { id: 6, part: 'MBTI', dim: 'EI', dir: -1, text: 'Перед тим як висловити думку на нараді, я зазвичай спершу обмірковую її про себе.' },
+      { id: 7, part: 'MBTI', dim: 'EI', dir: 1, text: 'У мене широке коло знайомих, і я люблю бути в центрі подій.' },
+
+      // --- S vs N (7 питань) ---
+      { id: 8, part: 'MBTI', dim: 'SN', dir: 1, text: 'Я більше довіряю перевіреним фактам, практичному досвіду та конкретним деталям.' },
+      { id: 9, part: 'MBTI', dim: 'SN', dir: -1, text: 'Мене захоплюють абстрактні ідеї, приховані закономірності та сценарії майбутнього.' },
+      { id: 10, part: 'MBTI', dim: 'SN', dir: 1, text: 'Під час виконання завдання мені важливо мати чітку покрокову інструкцію.' },
+      { id: 11, part: 'MBTI', dim: 'SN', dir: -1, text: 'Я часто шукаю нестандартні способи вирішення проблем, навіть якщо є готовий шаблон.' },
+      { id: 12, part: 'MBTI', dim: 'SN', dir: 1, text: 'Я зазвичай зосереджуюся на тому, що відбувається тут і зараз, а не на далеких теоріях.' },
+      { id: 13, part: 'MBTI', dim: 'SN', dir: -1, text: 'Під час читання чи розмови я часто звертаю увагу на метафори, підтекст і загальну картину.' },
+      { id: 14, part: 'MBTI', dim: 'SN', dir: 1, text: 'Мене більше цікавить практична користь ідеї, ніж її філософська краса.' },
+
+      // --- T vs F (7 питань) ---
+      { id: 15, part: 'MBTI', dim: 'TF', dir: 1, text: 'Приймаючи важливі рішення, я насамперед спираюся на логіку та об’єктивний аналіз.' },
+      { id: 16, part: 'MBTI', dim: 'TF', dir: -1, text: 'Для мене критично важливо, як моє рішення вплине на почуття інших людей.' },
+      { id: 17, part: 'MBTI', dim: 'TF', dir: 1, text: 'У суперечці я ціную правду і справедливість більше, ніж збереження емоційного комфорту.' },
+      { id: 18, part: 'MBTI', dim: 'TF', dir: -1, text: 'Я легко відчуваю настрій оточуючих і прагну підтримувати гармонію в колективі.' },
+      { id: 19, part: 'MBTI', dim: 'TF', dir: 1, text: 'Коли хтось ділиться проблемою, я спершу пропоную практичне рішення, а не співчуття.' },
+      { id: 20, part: 'MBTI', dim: 'TF', dir: -1, text: 'Мої особисті цінності та емпатія часто важать більше, ніж сухі цифри чи статистика.' },
+      { id: 21, part: 'MBTI', dim: 'TF', dir: 1, text: 'Я спокійно сприймаю конструктивну критику, якщо вона аргументована фактами.' },
+
+      // --- J vs P (7 питань) ---
+      { id: 22, part: 'MBTI', dim: 'JP', dir: 1, text: 'Мені комфортніше, коли справи сплановані заздалегідь і все йде за графіком.' },
+      { id: 23, part: 'MBTI', dim: 'JP', dir: -1, text: 'Я люблю залишати простір для спонтанності та легко змінюю плани на ходу.' },
+      { id: 24, part: 'MBTI', dim: 'JP', dir: 1, text: 'Я намагаюся завершувати робочі завдання задовго до дедлайну.' },
+      { id: 25, part: 'MBTI', dim: 'JP', dir: -1, text: 'Мені легше працюється в умовах гнучкості, а натхнення часто приходить в останній момент.' },
+      { id: 26, part: 'MBTI', dim: 'JP', dir: 1, text: 'Я люблю порядок на робочому місці та чіткі списки задач.' },
+      { id: 27, part: 'MBTI', dim: 'JP', dir: -1, text: 'Я часто відкладаю остаточне рішення, щоб зібрати ще більше варіантів і можливостей.' },
+      { id: 28, part: 'MBTI', dim: 'JP', dir: 1, text: 'Невизначеність і раптові зміни планів викликають у мене роздратування або дискомфорт.' },
+
+      // --- Temperament: Сангвінік (5 питань) ---
+      { id: 29, part: 'TEMP', temp: 'SANG', text: 'Я швидко захоплююся новими ідеями, легко перемикаю увагу та зазвичай зберігаю оптимізм.' },
+      { id: 30, part: 'TEMP', temp: 'SANG', text: 'Мій настрій живий і відкритий, я легко адаптуюся до нових обставин і колективів.' },
+      { id: 31, part: 'TEMP', temp: 'SANG', text: 'Навіть після невдачі я досить швидко оговтуюся та рухаюся далі з посмішкою.' },
+      { id: 32, part: 'TEMP', temp: 'SANG', text: 'Мені подобається різноманітність у роботі, а одноманітна рутина швидко набридає.' },
+      { id: 33, part: 'TEMP', temp: 'SANG', text: 'Я легко знаходжу позитив навіть у непередбачуваних ситуаціях і вмію підбадьорити інших.' },
+
+      // --- Temperament: Холерик (5 питань) ---
+      { id: 34, part: 'TEMP', temp: 'CHOL', text: 'Я дію рішуче та енергійно, іноді можу спалахнути, якщо щось іде занадто повільно.' },
+      { id: 35, part: 'TEMP', temp: 'CHOL', text: 'У команді я природно беру на себе ініціативу та люблю конкуренцію.' },
+      { id: 36, part: 'TEMP', temp: 'CHOL', text: 'Коли переді мною стоїть амбітна мета, я можу працювати з величезним запалом, не помічаючи втоми.' },
+      { id: 37, part: 'TEMP', temp: 'CHOL', text: 'Мої емоції яскраві й швидкі: я можу різко відреагувати, але так само швидко відходжу.' },
+      { id: 38, part: 'TEMP', temp: 'CHOL', text: 'Мені важко чекати, поки інші вагаються — я волію діяти негайно й виправляти все в процесі.' },
+
+      // --- Temperament: Флегматик (5 питань) ---
+      { id: 39, part: 'TEMP', temp: 'PHLEG', text: 'Мене важко вивести з рівноваги: я зберігаю спокій навіть у напружених ситуаціях.' },
+      { id: 40, part: 'TEMP', temp: 'PHLEG', text: 'Я працюю розмірено, послідовно та ціную стабільність і передбачуваність.' },
+      { id: 41, part: 'TEMP', temp: 'PHLEG', text: 'Я не схильний(а) до різких емоційних перепадів і ретельно обмірковую кроки перед дією.' },
+      { id: 42, part: 'TEMP', temp: 'PHLEG', text: 'Я можу довго й терпляче виконувати монотонну роботу, якщо бачу в ній сенс.' },
+      { id: 43, part: 'TEMP', temp: 'PHLEG', text: 'У конфліктах я зазвичай залишаюся спокійним(ою) і допомагаю іншим знизити градус напруги.' },
+
+      // --- Temperament: Меланхолік (5 питань) ---
+      { id: 44, part: 'TEMP', temp: 'MEL', text: 'Я глибоко переживаю події та довго аналізую деталі або власні помилки.' },
+      { id: 45, part: 'TEMP', temp: 'MEL', text: 'Я дуже чутливий(а) до атмосфери, нюансів і можу швидко втомлюватися від надмірного шуму.' },
+      { id: 46, part: 'TEMP', temp: 'MEL', text: 'Перед початком нової справи я схильний(а) зважувати всі можливі ризики та сумніви.' },
+      { id: 47, part: 'TEMP', temp: 'MEL', text: 'Критика або напружена атмосфера можуть надовго зіпсувати мені настрій і знизити енергію.' },
+      { id: 48, part: 'TEMP', temp: 'MEL', text: 'Я помічаю дрібні недоліки, які інші ігнорують, і прагну довести справу до ідеалу.' }
+    ];
+
+    const LIKERT_OPTIONS = [
+      { value: 1, label: 'Зовсім не про мене' },
+      { value: 2, label: 'Скоріше ні' },
+      { value: 3, label: 'Нейтрально / залежить від ситуації' },
+      { value: 4, label: 'Скоріше так' },
+      { value: 5, label: 'Точно про мене' }
+    ];
+
+    const MBTI_INFO = {
+      INTJ: { title: 'Стратег', desc: 'Незалежний мислитель із системним баченням і високими стандартами.', strengths: ['Стратегічне планування', 'Аналітична глибина', 'Самостійність'], advice: 'Діліться своїм баченням з командою простішими словами та залишайте місце для гнучкості.' },
+      INTP: { title: 'Логік', desc: 'Допитливий дослідник ідей, який шукає точні моделі та першопричини.', strengths: ['Критичне мислення', 'Оригінальність', 'Швидке засвоєння складних тем'], advice: 'Доводьте найцікавіші концепції до практичного втілення, фіксуючи проміжні кроки.' },
+      ENTJ: { title: 'Командир', desc: 'Рішучий лідер, що перетворює амбітні цілі на чіткі плани дій.', strengths: ['Організаторські здібності', 'Рішучість', 'Орієнтація на результат'], advice: 'Приділяйте увагу емоційному стану команди — це посилить вашу ефективність.' },
+      ENTP: { title: 'Полеміст', desc: 'Винахідливий генератор ідей, якому подобається ламати шаблони.', strengths: ['Креативність', 'Гнучкість мислення', 'Переконливість'], advice: 'Обирайте 1–2 пріоритетні ідеї та доводьте їх до фіналу, перш ніж братися за нові.' },
+      INFJ: { title: 'Наставник', desc: 'Проникливий ідеаліст, що поєднує інтуїцію з турботою про людей.', strengths: ['Емпатія', 'Бачення сенсів', 'Надійність у цінностях'], advice: 'Бережіть власні кордони та не беріть на себе відповідальність за чужі емоції.' },
+      INFP: { title: 'Мрійник', desc: 'Творча та чутлива натура, яка керується внутрішніми цінностями.', strengths: ['Автентичність', 'Творчий підхід', 'Глибоке розуміння людей'], advice: 'Розбивайте великі мрії на маленькі щоденні дії, щоб уникати відкладання.' },
+      ENFJ: { title: 'Тренер', desc: 'Харизматичний об’єднувач, що надихає інших розкривати потенціал.', strengths: ['Лідерство через підтримку', 'Комунікабельність', 'Організованість'], advice: 'Не забувайте про власний відпочинок, коли піклуєтеся про потреби інших.' },
+      ENFP: { title: 'Натхненник', desc: 'Енергійний ентузіаст, який бачить можливості всюди і заряджає інших.', strengths: ['Ентузіазм', 'Креативне мислення', 'Легкість у спілкуванні'], advice: 'Створюйте легкі чек-листи, щоб не губити важливі деталі серед нових ідей.' },
+      ISTJ: { title: 'Логіст', desc: 'Відповідальний і послідовний практик, на якого завжди можна покластися.', strengths: ['Дисципліна', 'Увага до деталей', 'Надійність'], advice: 'Іноді дозволяйте собі експерименти поза звичними правилами — це відкриє нові ресурси.' },
+      ISFJ: { title: 'Захисник', desc: 'Турботливий і уважний до деталей хранитель стабільності.', strengths: ['Підтримка близьких', 'Старанність', 'Практична пам’ять'], advice: 'Частіше озвучуйте власні потреби та вчіться казати «ні» зайвому навантаженню.' },
+      ESTJ: { title: 'Менеджер', desc: 'Ефективний адміністратор, що цінує порядок, чіткість і відповідальність.', strengths: ['Системність', 'Прямолінійність', 'Виконавча дисципліна'], advice: 'Слухайте альтернативні підходи — іноді нестандартний шлях виявляється коротшим.' },
+      ESFJ: { title: 'Консул', desc: 'Теплий і соціальний організатор, який дбає про комфорт спільноти.', strengths: ['Гостинність', 'Командна робота', 'Практична турбота'], advice: 'Не сприймайте конструктивну критику надто особисто.' },
+      ISTP: { title: 'Віртуоз', desc: 'Спокійний практик, який майстерно розбирається в механізмах і кризах.', strengths: ['Холоднокровність', 'Практична кмітливість', 'Адаптивність'], advice: 'Діліться своїми планами з близькими, щоб уникати непорозумінь.' },
+      ISFP: { title: 'Артист', desc: 'Тонкий естет, що живе в моменті та цінує свободу самовираження.', strengths: ['Естетичне чуття', 'Делікатність', 'Гнучкість'], advice: 'Плануйте базові рутинні справи заздалегідь, щоб залишати більше часу для творчості.' },
+      ESTP: { title: 'Ділок', desc: 'Сміливий і швидкий практик, який найкраще діє тут і зараз.', strengths: ['Сміливість', 'Швидка реакція', 'Енергійність'], advice: 'Робіть коротку паузу перед імпульсивними рішеннями, щоб оцінити довгострокові наслідки.' },
+      ESFP: { title: 'Ентузіаст', desc: 'Життєрадісний і емпатійний оптиміст, що дарує свято кожному дню.', strengths: ['Позитив', 'Артистичність', 'Жива комунікація'], advice: 'Приділяйте трохи уваги фінансовому та часовому плануванню.' }
+    };
+
+    const TEMP_INFO = {
+      'Сангвінік': {
+        key: 'SANG',
+        color: '#f59e0b',
+        summary: 'живою енергією, швидкою адаптацією та природним оптимізмом',
+        style: 'У роботі й спілкуванні ви легко запалюєте інших, швидко перемикаєтеся між задачами та уникаєте затяжних конфліктів.'
+      },
+      'Холерик': {
+        key: 'CHOL',
+        color: '#ef4444',
+        summary: 'високою цілеспрямованістю, пристрасністю та лідерським напором',
+        style: 'Ви дієте швидко, берете відповідальність у складних ситуаціях і прагнете відчутних результатів без зайвих зволікань.'
+      },
+      'Флегматик': {
+        key: 'PHLEG',
+        color: '#10b981',
+        summary: 'глибокою внутрішньою рівновагою, витримкою та послідовністю',
+        style: 'Ви надійно тримаєте темп навіть під тиском, уникаєте метушні та будуєте стабільні, довірливі стосунки.'
+      },
+      'Меланхолік': {
+        key: 'MEL',
+        color: '#6366f1',
+        summary: 'тонкою чутливістю, глибиною аналізу та увагою до найменших нюансів',
+        style: 'Ви помічаєте те, що вислизає від інших, глибоко проживаєте події та створюєте якісні, продумані рішення.'
+      }
+    };
+
+    // ===========================
+    // 2. STATE & STORAGE
+    // ===========================
+    const STORAGE_KEY = 'mbti_temp_survey_results_v1';
+    const PIN_KEY = 'mbti_temp_admin_pin_v1';
+    const INIT_KEY = 'mbti_temp_initialized_v1';
+    const SITE_CFG_KEY = 'mbti_temp_site_config_v1';
+
+    let state = {
+      view: 'start',
+      respondentName: '',
+      respondentNote: '',
+      currentIndex: 0,
+      answers: {},
+      isAdmin: false,
+      currentResult: null,
+      activeDetailId: null,
+      draftBannerImg: ''
+    };
+
+    let resChartInstance = null;
+    let adminTempChart = null;
+    let adminMbtiChart = null;
+
+    function safeGetStorage(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // SHA-256 hash of default PIN so it is not visible in HTML source
+    const DEFAULT_PIN_HASH = '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab';
+
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback non-empty deterministic hash for restricted contexts
+      let h = 2166136261;
+      for (let i = 0; i < pin.length; i++) {
+        h ^= pin.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getAdminPinHash() {
+      return safeGetStorage(PIN_KEY + '_hash', DEFAULT_PIN_HASH);
+    }
+
+    function loadResults() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function saveResults(list) {
+      const ok = safeSetStorage(STORAGE_KEY, JSON.stringify(list));
+      if (!ok) {
+        showToast('Увага: пам’ять браузера заповнена, зменшіть розмір або кількість фото');
+      }
+      return ok;
+    }
+
+    function loadSiteConfig() {
+      const raw = safeGetStorage(SITE_CFG_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (e) {}
+      }
+      return { bannerImg: '', welcomeComment: '' };
+    }
+
+    function saveSiteConfig(cfg) {
+      return safeSetStorage(SITE_CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function applySiteConfigToStart() {
+      const cfg = loadSiteConfig();
+      const bannerWrap = document.getElementById('start-owner-banner-wrap');
+      const bannerImg = document.getElementById('start-owner-banner-img');
+      if (cfg.bannerImg) {
+        bannerImg.src = cfg.bannerImg;
+        bannerWrap.classList.remove('hidden');
+      } else {
+        bannerImg.src = '';
+        bannerWrap.classList.add('hidden');
+      }
+
+      const commentWrap = document.getElementById('start-owner-comment-wrap');
+      const commentText = document.getElementById('start-owner-comment-text');
+      if (cfg.welcomeComment && cfg.welcomeComment.trim()) {
+        commentText.textContent = cfg.welcomeComment.trim();
+        commentWrap.classList.remove('hidden');
+      } else {
+        commentText.textContent = '';
+        commentWrap.classList.add('hidden');
+      }
+    }
+
+    function seedDemoDataIfNeeded() {
+      if (safeGetStorage(INIT_KEY)) return;
+      const existing = loadResults();
+      if (existing.length === 0) {
+        const demo = [
+          buildDemoEntry('Марія Савченко', 'Маркетинг', { EI: 72, SN: 30, TF: 35, JP: 28 }, { Сангвінік: 42, Холерик: 28, Флегматик: 18, Меланхолік: 12 }, '2026-12-05T14:20:00'),
+          buildDemoEntry('Андрій Мельник', 'Розробка', { EI: 24, SN: 22, TF: 80, JP: 76 }, { Флегматик: 45, Меланхолік: 32, Холерик: 15, Сангвінік: 8 }, '2026-12-05T17:45:00'),
+          buildDemoEntry('Ірина Ткачук', 'HR', { EI: 68, SN: 64, TF: 25, JP: 70 }, { Сангвінік: 38, Флегматик: 34, Холерик: 16, Меланхолік: 12 }, '2026-12-06T09:10:00'),
+          buildDemoEntry('Дмитро Бондар', 'Продажі', { EI: 81, SN: 74, TF: 66, JP: 38 }, { Холерик: 46, Сангвінік: 35, Флегматик: 11, Меланхолік: 8 }, '2026-12-06T10:15:00')
+        ];
+        saveResults(demo);
+      }
+      safeSetStorage(INIT_KEY, '1');
+    }
+
+    function buildDemoEntry(name, note, mbtiPct, tempPct, isoDate) {
+      const mbti =
+        (mbtiPct.EI >= 50 ? 'E' : 'I') +
+        (mbtiPct.SN >= 50 ? 'S' : 'N') +
+        (mbtiPct.TF >= 50 ? 'T' : 'F') +
+        (mbtiPct.JP >= 50 ? 'J' : 'P');
+      const dominantTemp = Object.entries(tempPct).sort((a, b) => b[1] - a[1])[0][0];
+      const profile = generateProfileDescription(mbti, dominantTemp, mbtiPct, tempPct);
+      return {
+        id: 'demo_' + Math.random().toString(36).slice(2, 9),
+        name,
+        note,
+        date: isoDate,
+        mbti,
+        dominantTemp,
+        mbtiPct,
+        tempPct,
+        profile,
+        ownerComment: '',
+        ownerPhotos: [],
+        isDemo: true
+      };
+    }
+
+    // ===========================
+    // 3. SCORING & DESCRIPTION
+    // ===========================
+    function calculateResults(answers) {
+      // MBTI: 7 questions per dim -> each centered (-2..+2) -> sum in [-14..+14]
+      const dimSums = { EI: 0, SN: 0, TF: 0, JP: 0 };
+      const tempSums = { SANG: 0, CHOL: 0, PHLEG: 0, MEL: 0 };
+
+      QUESTIONS.forEach(q => {
+        const val = answers[q.id] || 3;
+        if (q.part === 'MBTI') {
+          dimSums[q.dim] += (val - 3) * q.dir;
+        } else {
+          tempSums[q.temp] += val;
+        }
+      });
+
+      const toPct = (sum) => Math.round(((sum + 14) / 28) * 100);
+      const mbtiPct = {
+        EI: toPct(dimSums.EI),
+        SN: toPct(dimSums.SN),
+        TF: toPct(dimSums.TF),
+        JP: toPct(dimSums.JP)
+      };
+
+      const mbti =
+        (mbtiPct.EI >= 50 ? 'E' : 'I') +
+        (mbtiPct.SN >= 50 ? 'S' : 'N') +
+        (mbtiPct.TF >= 50 ? 'T' : 'F') +
+        (mbtiPct.JP >= 50 ? 'J' : 'P');
+
+      const totalTemp = tempSums.SANG + tempSums.CHOL + tempSums.PHLEG + tempSums.MEL || 1;
+      const tempPct = {
+        'Сангвінік': Math.round((tempSums.SANG / totalTemp) * 100),
+        'Холерик': Math.round((tempSums.CHOL / totalTemp) * 100),
+        'Флегматик': Math.round((tempSums.PHLEG / totalTemp) * 100),
+        'Меланхолік': Math.round((tempSums.MEL / totalTemp) * 100)
+      };
+      const sumP = Object.values(tempPct).reduce((a, b) => a + b, 0);
+      const sortedTemps = Object.entries(tempPct).sort((a, b) => b[1] - a[1]);
+      if (sumP !== 100) {
+        tempPct[sortedTemps[0][0]] += (100 - sumP);
+      }
+
+      const dominantTemp = sortedTemps[0][0];
+      const profile = generateProfileDescription(mbti, dominantTemp, mbtiPct, tempPct);
+
+      return { mbti, dominantTemp, mbtiPct, tempPct, profile };
+    }
+
+    function generateProfileDescription(mbti, dominantTemp, mbtiPct, tempPct) {
+      const m = MBTI_INFO[mbti];
+      const t = TEMP_INFO[dominantTemp];
+      const sortedTemps = Object.entries(tempPct).sort((a, b) => b[1] - a[1]);
+      const secondaryTemp = sortedTemps[1][0];
+      const secondaryVal = sortedTemps[1][1];
+      const isMixed = (sortedTemps[0][1] - secondaryVal) <= 5;
+
+      const tempPhrase = isMixed
+        ? `змішаним типом темпераменту: ${dominantTemp.toLowerCase()} (${tempPct[dominantTemp]}%) та ${secondaryTemp.toLowerCase()} (${secondaryVal}%)`
+        : `темпераментом ${dominantTemp.toLowerCase()} (${tempPct[dominantTemp]}%) і помітною домішкою рис типу ${secondaryTemp.toLowerCase()} (${secondaryVal}%)`;
+
+      const summary = `Ваш психотип — ${mbti} («${m.title}») у поєднанні зі ${tempPhrase}. ${m.desc} Цей склад характеру підсилюється ${t.summary}.`;
+      const advice = `${t.style} Порада: ${m.advice}`;
+
+      return {
+        title: m.title,
+        summary,
+        strengths: m.strengths,
+        advice
+      };
+    }
+
+    // ===========================
+    // 4. IMAGE COMPRESSION HELPER
+    // ===========================
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ===========================
+    // 5. VIEW ROUTING & RENDERING
+    // ===========================
+    function showView(name) {
+      state.view = name;
+      ['start', 'quiz', 'result', 'admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+      });
+      document.getElementById('btn-home').classList.toggle('hidden', name === 'start');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    document.getElementById('start-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('input-name');
+      const noteInput = document.getElementById('input-note');
+      const err = document.getElementById('start-error');
+
+      const name = nameInput.value.trim();
+      if (!name) {
+        err.textContent = 'Будь ласка, введіть ваше ім’я або псевдонім.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+
+      state.respondentName = name;
+      state.respondentNote = noteInput.value.trim();
+      state.currentIndex = 0;
+      state.answers = {};
+      state.currentResult = null;
+      renderQuestion();
+      showView('quiz');
+    });
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const total = QUESTIONS.length;
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+
+      document.getElementById('quiz-counter').textContent = `Питання ${state.currentIndex + 1} з ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = pct + '%';
+
+      const badge = document.getElementById('quiz-section-badge');
+      if (q.part === 'MBTI') {
+        badge.textContent = 'Частина 1 з 2: Тип особистості MBTI';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700';
+      } else {
+        badge.textContent = 'Частина 2 з 2: Визначення темпераменту';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800';
+      }
+
+      document.getElementById('quiz-question-text').textContent = q.text;
+
+      const selectedVal = state.answers[q.id];
+      const container = document.getElementById('quiz-options');
+      container.innerHTML = '';
+
+      LIKERT_OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 ${selectedVal === opt.value ? 'selected' : 'bg-white'}`;
+        btn.innerHTML = `
+          <span class="text-sm sm:text-base font-medium text-slate-800">${opt.label}</span>
+          <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedVal === opt.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'}">
+            ${selectedVal === opt.value ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = opt.value;
+          renderQuestion();
+          if (state.currentIndex < QUESTIONS.length - 1) {
+            setTimeout(() => {
+              state.currentIndex++;
+              renderQuestion();
+            }, 190);
+          }
+        });
+        container.appendChild(btn);
+      });
+
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById('btn-next');
+      nextBtn.disabled = !state.answers[q.id];
+      document.getElementById('btn-next-label').textContent =
+        state.currentIndex === QUESTIONS.length - 1 ? 'Завершити та побачити результат' : 'Далі';
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const q = QUESTIONS[state.currentIndex];
+      if (!state.answers[q.id]) return;
+
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    function getTelegramConfig() {
+      const cfg = loadSiteConfig();
+      const token = (TELEGRAM_BOT_TOKEN && TELEGRAM_BOT_TOKEN.trim()) || (cfg.tgToken && cfg.tgToken.trim()) || '';
+      const chatId = (TELEGRAM_CHAT_ID && TELEGRAM_CHAT_ID.trim()) || (cfg.tgChatId && cfg.tgChatId.trim()) || '';
+      return { token, chatId };
+    }
+
+    function sendResultOnline(entry) {
+      const { token, chatId } = getTelegramConfig();
+      if (!token || !chatId) return;
+      const msg = [
+        'Новий результат тесту!',
+        `Ім’я: ${entry.name}`,
+        entry.note ? `Група/нотатка: ${entry.note}` : null,
+        `MBTI: ${entry.mbti} (${entry.profile.title})`,
+        `Темперамент: ${entry.dominantTemp} (${entry.tempPct[entry.dominantTemp]}%)`,
+        `Шкали MBTI: E ${entry.mbtiPct.EI}% | S ${entry.mbtiPct.SN}% | T ${entry.mbtiPct.TF}% | J ${entry.mbtiPct.JP}%`,
+        `Темпераменти: ${Object.entries(entry.tempPct).map(([k, v]) => `${k} ${v}%`).join(', ')}`,
+        '',
+        `Опис: ${entry.profile.summary}`
+      ].filter(v => v !== null).join('\n');
+
+      try {
+        fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: msg })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function finishQuiz() {
+      const computed = calculateResults(state.answers);
+      const entry = {
+        id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: state.respondentName,
+        note: state.respondentNote,
+        date: new Date().toISOString(),
+        ownerComment: '',
+        ownerPhotos: [],
+        ...computed
+      };
+
+      const all = loadResults();
+      all.unshift(entry);
+      saveResults(all);
+
+      sendResultOnline(entry);
+
+      state.currentResult = entry;
+      renderPersonalResult(entry);
+      showView('result');
+    }
+
+    function getScaleClarityLabel(pct) {
+      const dist = Math.abs(pct - 50);
+      if (dist >= 25) return 'чітко виражено';
+      if (dist >= 12) return 'помірно виражено';
+      return 'збалансовано';
+    }
+
+    function renderPersonalResult(entry) {
+      document.getElementById('res-name').textContent = entry.name;
+      const dateStr = new Date(entry.date).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('res-meta').textContent = (entry.note ? entry.note + ' • ' : '') + dateStr;
+
+      document.getElementById('res-mbti-badge').textContent = `${entry.mbti} — ${entry.profile.title}`;
+      document.getElementById('res-temp-badge').textContent = `${entry.dominantTemp} (${entry.tempPct[entry.dominantTemp]}%)`;
+
+      document.getElementById('res-summary').textContent = entry.profile.summary;
+      document.getElementById('res-advice').textContent = entry.profile.advice;
+
+      const ul = document.getElementById('res-strengths');
+      ul.innerHTML = '';
+      entry.profile.strengths.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+
+      const scales = [
+        { key: 'EI', left: 'Екстраверсія (E)', right: 'Інтроверсія (I)', val: entry.mbtiPct.EI },
+        { key: 'SN', left: 'Сенсорика (S)', right: 'Інтуїція (N)', val: entry.mbtiPct.SN },
+        { key: 'TF', left: 'Логіка (T)', right: 'Етика (F)', val: entry.mbtiPct.TF },
+        { key: 'JP', left: 'Раціональність (J)', right: 'Спонтанність (P)', val: entry.mbtiPct.JP }
+      ];
+
+      const barsEl = document.getElementById('res-mbti-bars');
+      barsEl.innerHTML = '';
+      scales.forEach(s => {
+        const leftDominant = s.val >= 50;
+        const clarity = getScaleClarityLabel(s.val);
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="${leftDominant ? 'text-indigo-700' : 'text-slate-400'}">${s.left} ${s.val}%</span>
+            <span class="text-[11px] font-normal text-slate-400">${clarity}</span>
+            <span class="${!leftDominant ? 'text-indigo-700' : 'text-slate-400'}">${100 - s.val}% ${s.right}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden flex">
+            <div class="h-full ${leftDominant ? 'bg-indigo-600' : 'bg-slate-300'}" style="width: ${s.val}%"></div>
+            <div class="h-full ${!leftDominant ? 'bg-indigo-500' : 'bg-slate-200'}" style="width: ${100 - s.val}%"></div>
+          </div>
+        `;
+        barsEl.appendChild(div);
+      });
+
+      if (resChartInstance) resChartInstance.destroy();
+      const ctx = document.getElementById('res-temp-chart').getContext('2d');
+      resChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(entry.tempPct),
+          datasets: [{
+            data: Object.values(entry.tempPct),
+            backgroundColor: ['#f59e0b', '#ef4444', '#10b981', '#6366f1'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter', size: 12 } } }
+          }
+        }
+      });
+    }
+
+    document.getElementById('btn-retake').addEventListener('click', () => {
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-note').value = '';
+      state.currentResult = null;
+      showView('start');
+    });
+
+    document.getElementById('btn-home').addEventListener('click', () => {
+      if (state.isAdmin && state.view === 'admin') {
+        state.isAdmin = false;
+      }
+      showView('start');
+    });
+
+    // ===========================
+    // 6. ADMIN AUTH & DASHBOARD
+    // ===========================
+    document.getElementById('btn-admin-open').addEventListener('click', () => {
+      if (state.isAdmin) {
+        renderAdminDashboard();
+        showView('admin');
+      } else {
+        document.getElementById('input-pin').value = '';
+        document.getElementById('pin-error').classList.add('hidden');
+        document.getElementById('modal-pin').classList.remove('hidden');
+        setTimeout(() => document.getElementById('input-pin').focus(), 50);
+      }
+    });
+
+    document.getElementById('btn-pin-close').addEventListener('click', () => {
+      document.getElementById('modal-pin').classList.add('hidden');
+    });
+
+    document.getElementById('pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('input-pin').value.trim();
+      const enteredHash = await hashPin(entered);
+      if (enteredHash === getAdminPinHash()) {
+        state.isAdmin = true;
+        document.getElementById('modal-pin').classList.add('hidden');
+        renderAdminDashboard();
+        showView('admin');
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-admin-logout').addEventListener('click', () => {
+      state.isAdmin = false;
+      showView('start');
+      showToast('Доступ до результатів заблоковано');
+    });
+
+    function renderAdminDashboard() {
+      const results = loadResults();
+
+      document.getElementById('kpi-total').textContent = results.length;
+      if (results.length > 0) {
+        const mbtiCounts = {};
+        const tempCounts = {};
+        results.forEach(r => {
+          mbtiCounts[r.mbti] = (mbtiCounts[r.mbti] || 0) + 1;
+          tempCounts[r.dominantTemp] = (tempCounts[r.dominantTemp] || 0) + 1;
+        });
+        const topMbti = Object.entries(mbtiCounts).sort((a, b) => b[1] - a[1])[0];
+        const topTemp = Object.entries(tempCounts).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('kpi-top-mbti').textContent = `${topMbti[0]} (${topMbti[1]})`;
+        document.getElementById('kpi-top-temp').textContent = `${topTemp[0]} (${topTemp[1]})`;
+        document.getElementById('kpi-latest').textContent = new Date(results[0].date).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' });
+      } else {
+        document.getElementById('kpi-top-mbti').textContent = '—';
+        document.getElementById('kpi-top-temp').textContent = '—';
+        document.getElementById('kpi-latest').textContent = '—';
+      }
+
+      renderAdminCharts(results);
+      renderAdminTable(results);
+    }
+
+    function renderAdminCharts(results) {
+      const tempOrder = ['Сангвінік', 'Холерик', 'Флегматик', 'Меланхолік'];
+      const tempData = tempOrder.map(t => results.filter(r => r.dominantTemp === t).length);
+
+      if (adminTempChart) adminTempChart.destroy();
+      adminTempChart = new Chart(document.getElementById('admin-temp-chart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: tempOrder,
+          datasets: [{
+            label: 'Учасників',
+            data: tempData,
+            backgroundColor: ['#f59e0b', '#ef4444', '#10b981', '#6366f1'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      const mbtiCounts = {};
+      results.forEach(r => { mbtiCounts[r.mbti] = (mbtiCounts[r.mbti] || 0) + 1; });
+      const topEntries = Object.entries(mbtiCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+      if (adminMbtiChart) adminMbtiChart.destroy();
+      adminMbtiChart = new Chart(document.getElementById('admin-mbti-chart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: topEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Кількість',
+            data: topEntries.map(e => e[1]),
+            backgroundColor: '#4f46e5',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function renderAdminTable(results) {
+      const query = document.getElementById('admin-search').value.trim().toLowerCase();
+      const filterTemp = document.getElementById('admin-filter-temp').value;
+
+      const filtered = results.filter(r => {
+        const matchQ = !query ||
+          r.name.toLowerCase().includes(query) ||
+          (r.note && r.note.toLowerCase().includes(query)) ||
+          (r.ownerComment && r.ownerComment.toLowerCase().includes(query)) ||
+          r.mbti.toLowerCase().includes(query);
+        const matchT = !filterTemp || r.dominantTemp === filterTemp;
+        return matchQ && matchT;
+      });
+
+      const tbody = document.getElementById('admin-table-body');
+      const emptyMsg = document.getElementById('admin-empty-msg');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+        const dStr = new Date(r.date).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' });
+        const photoCount = Array.isArray(r.ownerPhotos) ? r.ownerPhotos.length : 0;
+        const hasComment = Boolean(r.ownerComment && r.ownerComment.trim());
+
+        tr.innerHTML = `
+          <td class="py-3 pr-4">
+            <div class="font-semibold text-slate-900">${escapeHtml(r.name)} ${r.isDemo ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">демо</span>' : ''}</div>
+            ${r.note ? `<div class="text-xs text-slate-500">${escapeHtml(r.note)}</div>` : ''}
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs">${r.mbti}</span>
+          </td>
+          <td class="py-3 px-3 text-slate-700 font-medium">${r.dominantTemp}</td>
+          <td class="py-3 px-3 hidden sm:table-cell">
+            <div class="flex items-center gap-1.5 text-xs">
+              ${hasComment ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">Коментар</span>' : ''}
+              ${photoCount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium">${photoCount} фото</span>` : ''}
+              ${!hasComment && photoCount === 0 ? '<span class="text-slate-300">—</span>' : ''}
+            </div>
+          </td>
+          <td class="py-3 px-3 text-xs text-slate-500 hidden md:table-cell">${dStr}</td>
+          <td class="py-3 pl-3 text-right whitespace-nowrap">
+            <button type="button" data-action="view" data-id="${r.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition">Детальніше</button>
+            <button type="button" data-action="delete" data-id="${r.id}" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition">Видалити</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    document.getElementById('admin-search').addEventListener('input', () => renderAdminTable(loadResults()));
+    document.getElementById('admin-filter-temp').addEventListener('change', () => renderAdminTable(loadResults()));
+
+    document.getElementById('admin-table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const action = btn.getAttribute('data-action');
+      const results = loadResults();
+
+      if (action === 'delete') {
+        const updated = results.filter(r => r.id !== id);
+        saveResults(updated);
+        renderAdminDashboard();
+        showToast('Запис видалено');
+      } else if (action === 'view') {
+        const item = results.find(r => r.id === id);
+        if (item) openDetailModal(item);
+      }
+    });
+
+    // ===========================
+    // 7. DETAIL MODAL + OWNER PHOTOS & COMMENTS
+    // ===========================
+    function openDetailModal(item) {
+      state.activeDetailId = item.id;
+      document.getElementById('detail-name').textContent = item.name;
+      const dStr = new Date(item.date).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('detail-meta').textContent = (item.note ? item.note + ' • ' : '') + dStr;
+      document.getElementById('detail-mbti').textContent = `${item.mbti} — ${item.profile.title}`;
+      document.getElementById('detail-temp').textContent = `${item.dominantTemp} (${item.tempPct[item.dominantTemp]}%)`;
+      document.getElementById('detail-summary').textContent = item.profile.summary;
+      document.getElementById('detail-advice').textContent = item.profile.advice;
+
+      document.getElementById('detail-scores').innerHTML = `
+        <div><strong>Шкали MBTI:</strong> E ${item.mbtiPct.EI}% / I ${100 - item.mbtiPct.EI}% • S ${item.mbtiPct.SN}% / N ${100 - item.mbtiPct.SN}% • T ${item.mbtiPct.TF}% / F ${100 - item.mbtiPct.TF}% • J ${item.mbtiPct.JP}% / P ${100 - item.mbtiPct.JP}%</div>
+        <div><strong>Темпераменти:</strong> ${Object.entries(item.tempPct).map(([k, v]) => `${k}: ${v}%`).join(' • ')}</div>
+      `;
+
+      document.getElementById('detail-owner-comment').value = item.ownerComment || '';
+      renderDetailPhotos(item.ownerPhotos || []);
+
+      document.getElementById('modal-detail').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderDetailPhotos(photos) {
+      const grid = document.getElementById('detail-photos-grid');
+      const empty = document.getElementById('detail-photos-empty');
+      grid.innerHTML = '';
+
+      if (!photos || photos.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      photos.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100';
+        card.innerHTML = `
+          <img src="${p.dataUrl}" alt="Фото учасника" class="w-full h-28 object-cover cursor-pointer" data-photo-view="${p.id}" />
+          <button type="button" data-photo-del="${p.id}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center text-xs shadow opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition" title="Видалити фото">
+            ×
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('btn-save-owner-comment').addEventListener('click', () => {
+      if (!state.activeDetailId) return;
+      const text = document.getElementById('detail-owner-comment').value.trim();
+      const results = loadResults();
+      const idx = results.findIndex(r => r.id === state.activeDetailId);
+      if (idx !== -1) {
+        results[idx].ownerComment = text;
+        if (saveResults(results)) {
+          renderAdminTable(results);
+          showToast('Коментар збережено');
+        }
+      }
+    });
+
+    document.getElementById('input-owner-photos').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !state.activeDetailId) return;
+
+      const results = loadResults();
+      const idx = results.findIndex(r => r.id === state.activeDetailId);
+      if (idx === -1) return;
+
+      if (!Array.isArray(results[idx].ownerPhotos)) results[idx].ownerPhotos = [];
+
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          results[idx].ownerPhotos.push({
+            id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            dataUrl
+          });
+        } catch (err) {
+          showToast('Не вдалося обробити одне з фото');
+        }
+      }
+
+      if (saveResults(results)) {
+        renderDetailPhotos(results[idx].ownerPhotos);
+        renderAdminTable(results);
+        showToast('Фото додано');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('detail-photos-grid').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-photo-del]');
+      if (delBtn) {
+        const phId = delBtn.getAttribute('data-photo-del');
+        const results = loadResults();
+        const idx = results.findIndex(r => r.id === state.activeDetailId);
+        if (idx !== -1 && Array.isArray(results[idx].ownerPhotos)) {
+          results[idx].ownerPhotos = results[idx].ownerPhotos.filter(p => p.id !== phId);
+          saveResults(results);
+          renderDetailPhotos(results[idx].ownerPhotos);
+          renderAdminTable(results);
+          showToast('Фото видалено');
+        }
+        return;
+      }
+
+      const viewImg = e.target.closest('[data-photo-view]');
+      if (viewImg) {
+        document.getElementById('lightbox-img').src = viewImg.getAttribute('src');
+        document.getElementById('modal-lightbox').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-lightbox-close').addEventListener('click', () => {
+      document.getElementById('modal-lightbox').classList.add('hidden');
+    });
+
+    document.getElementById('btn-detail-close').addEventListener('click', () => {
+      document.getElementById('modal-detail').classList.add('hidden');
+      state.activeDetailId = null;
+    });
+
+    // ===========================
+    // 8. SITE SETTINGS MODAL (OWNER BANNER & WELCOME)
+    // ===========================
+    document.getElementById('btn-site-settings').addEventListener('click', () => {
+      const cfg = loadSiteConfig();
+      state.draftBannerImg = cfg.bannerImg || '';
+      document.getElementById('input-site-comment').value = cfg.welcomeComment || '';
+      document.getElementById('input-tg-token').value = cfg.tgToken || '';
+      document.getElementById('input-tg-chat-id').value = cfg.tgChatId || '';
+      updateSiteBannerPreview();
+      document.getElementById('modal-site-settings').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    function updateSiteBannerPreview() {
+      const wrap = document.getElementById('site-banner-preview-wrap');
+      const img = document.getElementById('site-banner-preview');
+      if (state.draftBannerImg) {
+        img.src = state.draftBannerImg;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('input-site-banner').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        state.draftBannerImg = await compressImageFile(file, 1200, 0.8);
+        updateSiteBannerPreview();
+      } catch (err) {
+        showToast('Не вдалося завантажити фото');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-remove-site-banner').addEventListener('click', () => {
+      state.draftBannerImg = '';
+      updateSiteBannerPreview();
+    });
+
+    document.getElementById('btn-site-save').addEventListener('click', () => {
+      const welcomeComment = document.getElementById('input-site-comment').value.trim();
+      const tgToken = document.getElementById('input-tg-token').value.trim();
+      const tgChatId = document.getElementById('input-tg-chat-id').value.trim();
+      const ok = saveSiteConfig({ bannerImg: state.draftBannerImg, welcomeComment, tgToken, tgChatId });
+      if (ok) {
+        applySiteConfigToStart();
+        document.getElementById('modal-site-settings').classList.add('hidden');
+        showToast('Налаштування головної сторінки збережено');
+      } else {
+        showToast('Фото занадто велике для локального сховища');
+      }
+    });
+
+    document.getElementById('btn-site-close').addEventListener('click', () => {
+      document.getElementById('modal-site-settings').classList.add('hidden');
+    });
+    document.getElementById('btn-site-cancel').addEventListener('click', () => {
+      document.getElementById('modal-site-settings').classList.add('hidden');
+    });
+
+    // ===========================
+    // 9. PIN, CLEAR, EXPORT/IMPORT
+    // ===========================
+    document.getElementById('btn-change-pin').addEventListener('click', () => {
+      document.getElementById('input-new-pin').value = '';
+      document.getElementById('modal-change-pin').classList.remove('hidden');
+    });
+    document.getElementById('btn-cpin-close').addEventListener('click', () => {
+      document.getElementById('modal-change-pin').classList.add('hidden');
+    });
+    document.getElementById('change-pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const np = document.getElementById('input-new-pin').value.trim();
+      if (np.length >= 4) {
+        const newHash = await hashPin(np);
+        safeSetStorage(PIN_KEY + '_hash', newHash);
+        document.getElementById('modal-change-pin').classList.add('hidden');
+        showToast('PIN-код успішно оновлено');
+      }
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    });
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      saveResults([]);
+      document.getElementById('modal-confirm').classList.add('hidden');
+      renderAdminDashboard();
+      showToast('Усі результати видалено');
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      downloadFile('mbti_temperament_results.json', JSON.stringify(loadResults(), null, 2), 'application/json');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = loadResults();
+      const header = ['Ім’я', 'Нотатка', 'Дата', 'MBTI', 'Темперамент', 'E%', 'S%', 'T%', 'J%', 'Опис', 'Коментар власника'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        const vals = [
+          r.name, r.note || '', r.date, r.mbti, r.dominantTemp,
+          r.mbtiPct.EI, r.mbtiPct.SN, r.mbtiPct.TF, r.mbtiPct.JP, r.profile.summary, r.ownerComment || ''
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+      downloadFile('mbti_temperament_results.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            const current = loadResults();
+            const existingIds = new Set(current.map(x => x.id));
+            const merged = [...imported.filter(x => x && x.id && !existingIds.has(x.id)), ...current];
+            saveResults(merged);
+            renderAdminDashboard();
+            showToast(`Імпортовано записів: ${merged.length - current.length}`);
+          }
+        } catch (err) {
+          showToast('Помилка читання JSON-файлу');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    seedDemoDataIfNeeded();
+    applySiteConfigToStart();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
